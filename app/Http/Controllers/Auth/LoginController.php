@@ -88,4 +88,87 @@ class LoginController extends Controller
 
     }
 
+    public function redirectToFacebook()
+    {
+        return Socialite::driver('facebook')
+        ->scopes(['email'])
+        ->redirect();
+        }
+
+    public function handleFacebookCallback()
+    {
+    try {
+
+        $facebookUser = Socialite::driver('facebook')
+            ->stateless()
+            ->user();
+
+        $user = User::where('email', $facebookUser->getEmail())->first();
+
+        if (!$user) {
+
+            $user = User::create([
+                'name' => $facebookUser->getName() ?? 'Usuario Facebook',
+                'email' => $facebookUser->getEmail(),
+                'password' => bcrypt(Str::random(24)),
+                'facebook_id' => $facebookUser->getId(),
+            ]);
+        }
+
+        Auth::login($user);
+
+        return redirect()->intended('/home');
+
+    } catch (\Exception $e) {
+
+        return redirect('/login')
+            ->with('error', $e->getMessage());
+    }
 }
+
+public function redirectToGithub()
+{
+    return Socialite::driver('github')->redirect();
+}
+
+public function handleGithubCallback()
+{
+    try {
+
+        $githubUser = Socialite::driver('github')
+            ->stateless()
+            ->user();
+
+        $user = User::where('email', $githubUser->getEmail())
+            ->first();
+
+        if (!$user) {
+
+            $user = User::create([
+                'name' => $githubUser->getName()
+                    ?? $githubUser->getNickname(),
+
+                'email' => $githubUser->getEmail(),
+
+                'password' => bcrypt(Str::random(24)),
+
+                'github_id' => $githubUser->getId(),
+            ]);
+        }
+
+        Auth::login($user);
+
+        return redirect()->intended('/home');
+
+    } catch (\Exception $e) {
+
+        return redirect('/login')
+            ->with('error', $e->getMessage());
+    }
+}
+
+
+}
+
+
+

@@ -19,10 +19,13 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    'name',
+    'email',
+    'password',
+    'google_id',
+    'facebook_id',
+    'github_id',
+];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -46,4 +49,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // app/Models/User.php
+
+public function sessions()
+{
+    // Esto le dice a Laravel que un usuario puede tener múltiples registros de sesión
+    return $this->hasMany(Session::class);
+}
 }

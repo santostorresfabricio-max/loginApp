@@ -37,7 +37,17 @@
                             Continuar con Google
                         </a>
                     </div>
+                    <div class="d-grid mt-3">
+                        <a href="{{ url('/login/facebook') }}" class="btn btn-outline-primary btn-lg d-flex align-items-center justify-content-center shadow-sm" style="border-radius: 10px; font-size: 0.9rem; border: 1px solid #e2e8f0;">
+                            <img src="https://www.facebook.com/images/fb_icon_325x325.png" width="20" class="me-2">
+                            Continuar con Facebook
+                        </a>
                 </div>
+                    <div class="d-grid mt-3">
+                        <a href="{{ url('/login/github') }}" class="btn btn-outline-secondary btn-lg d-flex align-items-center justify-content-center shadow-sm" style="border-radius: 10px; font-size: 0.9rem; border: 1px solid #e2e8f0;">
+                            <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="20" class="me-2">
+                            Continuar con GitHub
+                        </a>
             </div>
             <div class="text-center mt-4">
                 <p class="text-muted">¿No tienes cuenta? <a href="{{ route('register') }}" class="text-decoration-none fw-bold" style="color: #4f46e5;">Regístrate aquí</a></p>
