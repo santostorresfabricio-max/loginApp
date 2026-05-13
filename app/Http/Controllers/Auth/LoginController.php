@@ -53,31 +53,52 @@ class LoginController extends Controller
     public function handleGoogleCallback()
 {
     try {
-        // Obtenemos el usuario de Google (usamos stateless por si acaso)
-        $googleUser = Socialite::driver('google')->stateless()->user();
 
-        // Buscamos si ya existe un usuario con ese email
-        $user = User::where('email', $googleUser->getEmail())->first();
+        $googleUser = Socialite::driver('google')
+            ->stateless()
+            ->user();
 
+        // 1. Buscar por provider/provider_id
+        $user = User::where('provider', 'google')
+            ->where('provider_id', $googleUser->getId())
+            ->first();
+
+        // 2. Si no existe, buscar por email
         if (!$user) {
-            // Si no existe, lo creamos
+
+            $user = User::where('email', $googleUser->getEmail())
+                ->first();
+        }
+
+        // 3. Si todavía no existe, crear usuario
+        if (!$user) {
+
             $user = User::create([
                 'name' => $googleUser->getName(),
                 'email' => $googleUser->getEmail(),
-                'password' => bcrypt(Str::random(24)), // Contraseña aleatoria segura
-                'google_id' => $googleUser->getId(), // Asegúrate de tener esta columna en tu DB
+                'password' => bcrypt(Str::random(24)),
+
+                'provider' => 'google',
+                'provider_id' => $googleUser->getId(),
+            ]);
+
+        } else {
+
+            // 4. Si existe por email, actualizar provider
+            $user->update([
+                'provider' => 'google',
+                'provider_id' => $googleUser->getId(),
             ]);
         }
 
-        // Iniciamos sesión manualmente
+        // Login
         Auth::login($user);
 
-        // Redireccionamos al dashboard o home
         return redirect()->intended('/home');
 
     } catch (\Exception $e) {
-        // Si algo falla, regresamos al login con un mensaje
-        return redirect('/login')->with('error', 'Hubo un problema al autenticar con Google.');
+
+        dd($e->getMessage());
     }
 }
 
@@ -88,6 +109,8 @@ class LoginController extends Controller
 
     }
 
+
+    
     public function redirectToFacebook()
     {
         return Socialite::driver('facebook')
@@ -103,7 +126,9 @@ class LoginController extends Controller
             ->stateless()
             ->user();
 
-        $user = User::where('email', $facebookUser->getEmail())->first();
+        $user = User::where('provider', 'facebook')
+            ->where('provider_id', $facebookUser->getId())
+            ->first();
 
         if (!$user) {
 
@@ -111,7 +136,9 @@ class LoginController extends Controller
                 'name' => $facebookUser->getName() ?? 'Usuario Facebook',
                 'email' => $facebookUser->getEmail(),
                 'password' => bcrypt(Str::random(24)),
-                'facebook_id' => $facebookUser->getId(),
+
+                'provider' => 'facebook',
+                'provider_id' => $facebookUser->getId(),
             ]);
         }
 
@@ -139,9 +166,19 @@ public function handleGithubCallback()
             ->stateless()
             ->user();
 
-        $user = User::where('email', $githubUser->getEmail())
+        // 1. Buscar por provider/provider_id
+        $user = User::where('provider', 'github')
+            ->where('provider_id', $githubUser->getId())
             ->first();
 
+        // 2. Si no existe, buscar por email
+        if (!$user) {
+
+            $user = User::where('email', $githubUser->getEmail())
+                ->first();
+        }
+
+        // 3. Si todavía no existe, crear usuario
         if (!$user) {
 
             $user = User::create([
@@ -152,7 +189,17 @@ public function handleGithubCallback()
 
                 'password' => bcrypt(Str::random(24)),
 
-                'github_id' => $githubUser->getId(),
+                'provider' => 'github',
+
+                'provider_id' => $githubUser->getId(),
+            ]);
+
+        } else {
+
+            // 4. Si existe por email, actualizar provider
+            $user->update([
+                'provider' => 'github',
+                'provider_id' => $githubUser->getId(),
             ]);
         }
 
@@ -162,8 +209,7 @@ public function handleGithubCallback()
 
     } catch (\Exception $e) {
 
-        return redirect('/login')
-            ->with('error', $e->getMessage());
+        dd($e->getMessage());
     }
 }
 
